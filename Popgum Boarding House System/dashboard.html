@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Dashboard – Popgum Boarding House</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 28px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border);
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px var(--border);
+        }
+        
+        .timeline-item.done::before {
+            background: var(--success);
+            box-shadow: 0 0 0 2px var(--success);
+        }
+        
+        .timeline-item.current::before {
+            background: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.25);
+        }
+        
+        .timeline-item h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .timeline-item p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+        
+        .detail-row {
+            display: flex;
+            flex-direction: column;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .detail-row .d-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .detail-row .d-value {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+        
+        .no-app {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+        
+        .no-app .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .status-banner {
+            border-radius: var(--radius);
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .status-banner.pending {
+            background: #fef3c7;
+            border-left: 5px solid #f59e0b;
+        }
+        
+        .status-banner.under_review {
+            background: #dbeafe;
+            border-left: 5px solid #3b82f6;
+        }
+        
+        .status-banner.approved {
+            background: #dcfce7;
+            border-left: 5px solid #22c55e;
+        }
+        
+        .status-banner.rejected {
+            background: #fee2e2;
+            border-left: 5px solid #ef4444;
+        }
+        
+        .status-banner .s-icon {
+            font-size: 2rem;
+        }
+        
+        .status-banner h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        
+        .status-banner p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        
+        .proof-thumb {
+            max-width: 200px;
+            max-height: 160px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        
+        .proof-pdf-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--primary-light);
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+        
+        .letter-menu {
+            margin-top: 0.8rem;
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🏠</div>
+            <div><strong>Popgum</strong> <span>Boarding</span></div>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html" class="active">My Dashboard</a></li>
+            <li><a href="apply.html" id="navApply">Apply</a></li>
+            <li><a href="#" id="navStudentLogout" class="btn-nav">Logout</a></li>
+        </ul>
+        <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-user">
+                <div class="avatar" id="sidebarAvatar">?</div>
+                <p id="sidebarName">Loading…</p>
+                <span id="sidebarEmail"></span>
+            </div>
+            <nav>
+                <a href="#overview" class="active" onclick="showTab('overview',this)"><span class="icon">📊</span> Overview</a>
+                <a href="#application" onclick="showTab('application',this)"><span class="icon">📋</span> My Application</a>
+                <a href="#details" onclick="showTab('details',this)"><span class="icon">👤</span> Personal Details</a>
+                <a href="#kin" onclick="showTab('kin',this)"><span class="icon">👨‍👩‍👧</span> Next of Kin</a>
+                <a href="#payment" onclick="showTab('payment',this)"><span class="icon">💳</span> Payment Proof</a>
+                <a href="#room" onclick="showTab('room',this)"><span class="icon">🛏️</span> Room Info</a>
+            </nav>
+        </aside>
+
+        <!-- CONTENT -->
+        <main class="dashboard-content">
+            <div id="tabOverview" class="tab-pane">
+                <div class="page-header">
+                    <h1 id="welcomeMsg">Welcome back!</h1>
+                    <p>Track the status of your accommodation application below.</p>
+                </div>
+
+                <!-- Status Banner -->
+                <div id="statusBanner"></div>
+
+                <!-- Stats -->
+                <div class="stats-grid" id="statsGrid"></div>
+
+                <!-- Timeline -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Application Progress</h3>
+                    </div>
+                    <div class="timeline" id="progressTimeline"></div>
+                </div>
+
+                <!-- No Application -->
+                <div id="noAppSection" class="card no-app hidden">
+                    <div class="icon">📭</div>
+                    <h2 style="color:var(--primary);margin-bottom:0.5rem">No Application Yet</h2>
+                    <p style="color:var(--text-muted);max-width:380px;margin:0 auto 1.5rem">You haven't submitted an accommodation application. Start your application now to secure a room.</p>
+                    <a href="apply.html" class="btn btn-primary btn-lg">Start Application</a>
+                </div>
+            </div>
+
+            <div id="tabApplication" class="tab-pane hidden">
+                <div class="page-header">
+                    <h1>My Application</h1>
+                    <p>Full details of your submitted application.</p>
+                </div>
+                <div class="card" id="appDetailCard">
+                    <div id="appSummary"></div>
+                </div>
+            </div>
+
+            <div id="tabDetails" class="tab-pane hidden">
+                <div class="page-header">
+                    <h1>Personal Details</h1>
+                    <p>Your registered profile information.</p>
+                </div>
+                <div class="card">
+                    <div class="detail-grid" id="personalDetailsGrid"></div>
+                </div>
+            </div>
+
+            <div id="tabKin" class="tab-pane hidden">
+                <div class="page-header">
+                    <h1>Next of Kin</h1>
+                    <p>Emergency contact information.</p>
+                </div>
+                <div class="card">
+                    <div class="detail-grid" id="kinDetailsGrid"></div>
+                </div>
+            </div>
+
+            <div id="tabPayment" class="tab-pane hidden">
+                <div class="page-header">
+                    <h1>Proof of Payment</h1>
+                    <p>Your uploaded payment document.</p>
+                </div>
+                <div class="card" id="paymentTab"></div>
+            </div>
+
+            <div id="tabRoom" class="tab-pane hidden">
+                <div class="page-header">
+                    <h1>Room Information</h1>
+                    <p>Your assigned or preferred room details.</p>
+                </div>
+                <div class="card" id="roomTab"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+                    const student = requireStudentAuth();
+                    if (!student) return;
+
+                    // Sidebar
+                    document.getElementById('sidebarAvatar').textContent = (student.firstName || 'S').charAt(0).toUpperCase();
+                    document.getElementById('sidebarName').textContent = `${student.firstName} ${student.lastName}`;
+                    document.getElementById('sidebarEmail').textContent = student.email;
+                    document.getElementById('welcomeMsg').textContent = `Welcome back, ${student.firstName}!`;
+
+                    const app = DB.getApplicationByStudentId(student.id);
+
+                    if (!app) {
+                        document.getElementById('noAppSection').classList.remove('hidden');
+                        document.getElementById('statsGrid').innerHTML = '';
+                        document.getElementById('progressTimeline').innerHTML = '<p class="text-muted">No application submitted yet.</p>';
+                        document.getElementById('statusBanner').innerHTML = '';
+                        return;
+                    }
+
+                    // ---- STATUS BANNER ----
+                    const banners = {
+                        pending: {
+                            icon: '⏳',
+                            title: 'Application Pending',
+                            msg: 'Your application has been received and is awaiting review by the admin.'
+                        },
+                        under_review: {
+                            icon: '🔍',
+                            title: 'Under Review',
+                            msg: 'Our team is currently reviewing your application. Please check back soon.'
+                        },
+                        approved: {
+                            icon: '✅',
+                            title: 'Application Approved!',
+                            msg: app.assignedRoomName ? `Congratulations! You have been assigned Room ${app.assignedRoomName}.` : 'Your application has been approved. Room details will follow.'
+                        },
+                        rejected: {
+                            icon: '❌',
+                            title: 'Application Not Approved',
+                            msg: app.adminNote ? `Reason: ${app.adminNote}` : 'Unfortunately your application was not approved at this time. Please contact the admin for more information.'
+                        },
+                    };
+                    const b = banners[app.status] || banners.pending;
+                    document.getElementById('statusBanner').innerHTML = `
+    <div class="status-banner ${app.status}">
+      <div class="s-icon">${b.icon}</div>
+            <div>
+                <h3>${b.title}</h3>
+                <p>${b.msg}</p>
+                ${app.status === 'approved' ? `<div class="letter-menu"><button class="btn btn-sm btn-success" onclick="downloadMyApprovalLetter()">📄 Download Approval Letter PDF</button></div>` : ''}
+            </div>
+    </div>`;
+
+            // ---- STATS ----
+            document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon blue">📋</div>
+      <div class="stat-info"><p>Ref</p><span>#${app.id}</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">📅</div>
+      <div class="stat-info"><p>Submitted</p><span>${formatDate(app.submittedAt)}</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon ${app.status === 'approved' ? 'green' : app.status === 'rejected' ? 'red' : 'amber'}">🏷️</div>
+      <div class="stat-info"><p>Status</p><span>${app.status.replace('_', ' ')}</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">🛏️</div>
+      <div class="stat-info"><p>Room</p><span>${app.assignedRoomName || 'Pending'}</span></div>
+    </div>`;
+
+            // ---- TIMELINE ----
+            const steps = [{
+                key: 'submitted',
+                label: 'Application Submitted',
+                desc: `Submitted on ${formatDateTime(app.submittedAt)}`
+            }, {
+                key: 'review',
+                label: 'Under Review',
+                desc: 'Admin is reviewing your application and documents.'
+            }, {
+                key: 'processed',
+                label: 'Decision Made',
+                desc: app.status === 'approved' ? 'Your application was approved.' : app.status === 'rejected' ? 'Application was not approved.' : 'Awaiting admin decision.'
+            }, {
+                key: 'room',
+                label: 'Room Assigned',
+                desc: app.assignedRoomName ? `Assigned to Room ${app.assignedRoomName}` : 'Room will be assigned after approval.'
+            }, ];
+
+            const doneMap = {
+                pending: [0],
+                under_review: [0, 1],
+                approved: [0, 1, 2, app.assignedRoomName ? 3 : -1],
+                rejected: [0, 1, 2],
+            };
+
+            const doneSteps = doneMap[app.status] || [0];
+
+            document.getElementById('progressTimeline').innerHTML = steps.map((s, i) => {
+                const isDone = doneSteps.includes(i) && !(app.status === 'rejected' && i === 2);
+                const isCurrent =
+                    (app.status === 'pending' && i === 0) ||
+                    (app.status === 'under_review' && i === 1) ||
+                    (app.status === 'approved' && i === (app.assignedRoomName ? 3 : 2)) ||
+                    (app.status === 'rejected' && i === 2);
+
+                let cls = '';
+                if (isDone) cls = 'done';
+                if (isCurrent) cls = 'current';
+
+                return `<div class="timeline-item ${cls}"><h4>${s.label}</h4><p>${s.desc}</p></div>`;
+            }).join('');
+
+            // ---- APP DETAIL TAB ----
+            const row = (l, v) => `<div class="detail-row"><span class="d-label">${l}</span><span class="d-value">${v || '—'}</span></div>`;
+            document.getElementById('appSummary').innerHTML = `
+    <div class="card-header"><h3>Application #${app.id}</h3>${statusBadge(app.status)}</div>
+    <p class="section-title">Summary</p>
+    <div class="detail-grid">
+      ${row('Application ID', app.id)}
+      ${row('Submitted', formatDateTime(app.submittedAt))}
+      ${row('Status', app.status.replace('_',' '))}
+      ${row('Last Updated', app.updatedAt ? formatDateTime(app.updatedAt) : 'N/A')}
+      ${row('Preferred Room', capacityLabel(app.room.preferredCapacity) + ' Room')}
+      ${row('Assigned Room', app.assignedRoomName || 'Not yet assigned')}
+      ${row('Check-in Date', app.room.checkIn)}
+      ${app.adminNote ? row('Admin Note', app.adminNote) : ''}
+        </div>
+        ${app.status === 'approved' ? `<div class="letter-menu"><button class="btn btn-primary btn-sm" onclick="downloadMyApprovalLetter()">📥 Download Formal Approval Letter PDF</button></div>` : ''}`;
+
+            // ---- PERSONAL DETAILS TAB ----
+            const p = app.personal || {};
+            document.getElementById('personalDetailsGrid').innerHTML =
+                row('First Name', p.firstName) + row('Last Name', p.lastName) +
+                row('Email', p.email) + row('Phone', p.phone) +
+                row('ID / Passport', p.idNumber) + row('Date of Birth', p.dob) +
+                row('Gender', p.gender) + row('Nationality', p.nationality) +
+                row('Institution', p.institution) + row('Student Number', p.studentNumber || 'N/A') +
+                row('Course', p.course) + row('Year of Study', p.year);
+
+            // ---- KIN TAB ----
+            const k = app.nextOfKin || {};
+            document.getElementById('kinDetailsGrid').innerHTML =
+                row('Full Name', k.name) + row('Relationship', k.relationship) +
+                row('Phone', k.phone) + row('Email', k.email || 'N/A') +
+                row('Address', k.address) + row('Alt Phone', k.altPhone || 'N/A');
+
+            // ---- PAYMENT TAB ----
+            const pay = app.payment || {};
+            let payHtml = `<div class="detail-grid">${row('Reference Number', pay.reference)}</div>`;
+            if (pay.file && pay.file.data) {
+                if (pay.file.type === 'application/pdf') {
+                    payHtml += `<a href="${pay.file.data}" download="${pay.file.name}" class="proof-pdf-link">📄 Download ${pay.file.name}</a>`;
+                } else {
+                    payHtml += `<p style="margin-top:1rem;font-size:0.85rem;color:var(--text-muted)">Preview:</p>
+        <img src="${pay.file.data}" class="proof-thumb" alt="Payment proof" onclick="window.open(this.src)" title="Click to enlarge"/>`;
+                }
+            } else {
+                payHtml += `<p class="text-muted mt-1" style="font-size:0.85rem">No file preview available.</p>`;
+            }
+            document.getElementById('paymentTab').innerHTML = payHtml;
+
+            // ---- ROOM TAB ----
+            const r = app.room || {};
+            let roomHtml = `<div class="detail-grid">
+    ${row('Preferred Type', r.preferredCapacity ? capacityLabel(r.preferredCapacity) + ' Room' : '—')}
+    ${row('Check-in Date', r.checkIn)}
+    ${row('Notes', r.notes || 'None')}
+    ${row('Assigned Room', app.assignedRoomName || 'Not yet assigned')}
+  </div>`;
+            if (app.status !== 'approved') {
+                roomHtml += `<div class="alert alert-info mt-2"><span>ℹ️</span><span>A specific room will be assigned once your application is approved by the admin.</span></div>`;
+            }
+            document.getElementById('roomTab').innerHTML = roomHtml;
+        });
+
+        // Tab switching
+        function showTab(name, link) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById('tab' + name.charAt(0).toUpperCase() + name.slice(1)).classList.remove('hidden');
+            if (link) link.classList.add('active');
+            return false;
+        }
+
+        function downloadMyApprovalLetter() {
+            const student = DB.getCurrentStudent();
+            if (!student) return;
+            const app = DB.getApplicationByStudentId(student.id);
+            if (!app || app.status !== 'approved') return;
+            downloadApprovalLetter(app);
+        }
+    </script>
+</body>
+
+</html>

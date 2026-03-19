@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apply for Accommodation – Popgum Boarding House</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .apply-wrapper {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem 3rem;
+        }
+        
+        .step-section {
+            display: none;
+        }
+        
+        .step-section.active {
+            display: block;
+        }
+        
+        .nav-top {
+            background: var(--primary);
+            padding: 12px 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .nav-top a {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.85rem;
+        }
+        
+        .nav-top .logo {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .room-availability {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .room-availability.none {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+        
+        .summary-row:last-child {
+            border: none;
+        }
+        
+        .summary-row .label {
+            color: var(--text-muted);
+        }
+        
+        .summary-row .value {
+            font-weight: 600;
+            color: var(--text-dark);
+            text-align: right;
+            max-width: 60%;
+        }
+        
+        #alertBox {
+            min-height: 10px;
+        }
+        
+        .review-section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1rem 0 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="nav-top">
+        <a href="index.html" class="logo">🏠 Popgum Boarding House</a>
+        <a href="dashboard.html">My Dashboard →</a>
+    </div>
+
+    <div class="apply-wrapper">
+        <div class="page-header">
+            <h1>Accommodation Application</h1>
+            <p>Complete all sections below. Your application will be reviewed by the admin.</p>
+        </div>
+
+        <!-- PROGRESS STEPS -->
+        <div class="progress-steps" id="progressSteps">
+            <div class="step active" id="stepInd0">
+                <div class="step-circle">1</div>
+                <span class="step-label">Personal</span>
+            </div>
+            <div class="step" id="stepInd1">
+                <div class="step-circle">2</div>
+                <span class="step-label">Next of Kin</span>
+            </div>
+            <div class="step" id="stepInd2">
+                <div class="step-circle">3</div>
+                <span class="step-label">Room Preference</span>
+            </div>
+            <div class="step" id="stepInd3">
+                <div class="step-circle">4</div>
+                <span class="step-label">Payment Proof</span>
+            </div>
+            <div class="step" id="stepInd4">
+                <div class="step-circle">5</div>
+                <span class="step-label">Review &amp; Submit</span>
+            </div>
+        </div>
+
+        <div id="alertBox"></div>
+
+        <!-- ======== STEP 1: PERSONAL DETAILS ======== -->
+        <div class="card step-section active" id="step0">
+            <div class="card-header">
+                <h2>Step 1 — Personal Details</h2>
+                <span class="badge badge-review">1 of 5</span>
+            </div>
+
+            <p class="section-title">Identity &amp; Contact</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name <span class="required">*</span></label>
+                    <input type="text" id="p_firstName" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Last Name <span class="required">*</span></label>
+                    <input type="text" id="p_lastName" class="form-control" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email Address <span class="required">*</span></label>
+                    <input type="email" id="p_email" class="form-control" readonly/>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number <span class="required">*</span></label>
+                    <input type="tel" id="p_phone" class="form-control" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>ID / Passport Number <span class="required">*</span></label>
+                    <input type="text" id="p_idNumber" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth <span class="required">*</span></label>
+                    <input type="date" id="p_dob" class="form-control" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Gender <span class="required">*</span></label>
+                    <select id="p_gender" class="form-control">
+          <option value="">-- Select --</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+                </div>
+                <div class="form-group">
+                    <label>Nationality <span class="required">*</span></label>
+                    <input type="text" id="p_nationality" class="form-control" placeholder="e.g. South African" />
+                </div>
+            </div>
+
+            <hr class="divider" />
+            <p class="section-title">Academic Information</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Institution / University <span class="required">*</span></label>
+                    <input type="text" id="p_institution" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Student Number</label>
+                    <input type="text" id="p_studentNumber" class="form-control" placeholder="Optional" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Course / Programme <span class="required">*</span></label>
+                    <input type="text" id="p_course" class="form-control" placeholder="e.g. BSc Computer Science" />
+                </div>
+                <div class="form-group">
+                    <label>Year of Study <span class="required">*</span></label>
+                    <select id="p_year" class="form-control">
+          <option value="">-- Select --</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+          <option>Postgraduate</option>
+        </select>
+                </div>
+            </div>
+
+            <div class="form-nav">
+                <div></div>
+                <button class="btn btn-primary" id="nextStep0">Next: Next of Kin →</button>
+            </div>
+        </div>
+
+        <!-- ======== STEP 2: NEXT OF KIN ======== -->
+        <div class="card step-section" id="step1">
+            <div class="card-header">
+                <h2>Step 2 — Next of Kin Details</h2>
+                <span class="badge badge-review">2 of 5</span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name <span class="required">*</span></label>
+                    <input type="text" id="k_name" class="form-control" placeholder="Full name of next of kin" />
+                </div>
+                <div class="form-group">
+                    <label>Relationship <span class="required">*</span></label>
+                    <select id="k_relationship" class="form-control">
+          <option value="">-- Select --</option>
+          <option>Parent</option>
+          <option>Guardian</option>
+          <option>Sibling</option>
+          <option>Spouse</option>
+          <option>Other</option>
+        </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone Number <span class="required">*</span></label>
+                    <input type="tel" id="k_phone" class="form-control" placeholder="+27 81 000 0000" />
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="k_email" class="form-control" placeholder="Optional" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Physical Address <span class="required">*</span></label>
+                <input type="text" id="k_address" class="form-control" placeholder="Street, Suburb, City, Code" />
+            </div>
+            <div class="form-group">
+                <label>Alternative Phone</label>
+                <input type="tel" id="k_altPhone" class="form-control" placeholder="Optional" />
+            </div>
+
+            <div class="form-nav">
+                <button class="btn btn-outline" id="backStep1">← Back</button>
+                <button class="btn btn-primary" id="nextStep1">Next: Room Preference →</button>
+            </div>
+        </div>
+
+        <!-- ======== STEP 3: ROOM PREFERENCE ======== -->
+        <div class="card step-section" id="step2">
+            <div class="card-header">
+                <h2>Step 3 — Room Preference</h2>
+                <span class="badge badge-review">3 of 5</span>
+            </div>
+
+            <div id="roomAvailabilityInfo" class="room-availability" style="display:none"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Preferred Room Type <span class="required">*</span></label>
+                    <select id="r_type" class="form-control">
+          <option value="">-- Select preferred type --</option>
+        </select>
+                    <p style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Availability is subject to what the admin has registered.</p>
+                </div>
+                <div class="form-group">
+                    <label>Check-in Date <span class="required">*</span></label>
+                    <input type="date" id="r_checkIn" class="form-control" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Special Requirements / Notes</label>
+                <textarea id="r_notes" class="form-control" rows="3" placeholder="Any dietary needs, accessibility requirements, or other notes…"></textarea>
+            </div>
+
+            <div class="form-nav">
+                <button class="btn btn-outline" id="backStep2">← Back</button>
+                <button class="btn btn-primary" id="nextStep2">Next: Payment Proof →</button>
+            </div>
+        </div>
+
+        <!-- ======== STEP 4: PAYMENT PROOF ======== -->
+        <div class="card step-section" id="step3">
+            <div class="card-header">
+                <h2>Step 4 — Proof of Payment</h2>
+                <span class="badge badge-review">4 of 5</span>
+            </div>
+
+            <div class="alert alert-info">
+                <span>ℹ️</span>
+                <span>Please upload a clear copy of your proof of payment (registration fee / deposit). Accepted formats: JPG, PNG, PDF. Maximum 5 MB.</span>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Reference Number <span class="required">*</span></label>
+                <input type="text" id="pay_ref" class="form-control" placeholder="e.g. TXN-20260001" />
+            </div>
+
+            <div class="form-group">
+                <label>Upload Proof of Payment <span class="required">*</span></label>
+                <div class="file-upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <p><strong>Click to upload</strong> or drag &amp; drop</p>
+                    <p>JPG, PNG or PDF — max 5 MB</p>
+                    <input type="file" id="paymentFile" accept=".jpg,.jpeg,.png,.pdf" />
+                </div>
+                <div class="file-preview" id="filePreview">
+                    <span>✔</span> <span id="filePreviewName"></span>
+                </div>
+            </div>
+
+            <div class="form-nav">
+                <button class="btn btn-outline" id="backStep3">← Back</button>
+                <button class="btn btn-primary" id="nextStep3">Next: Review &amp; Submit →</button>
+            </div>
+        </div>
+
+        <!-- ======== STEP 5: REVIEW & SUBMIT ======== -->
+        <div class="card step-section" id="step4">
+            <div class="card-header">
+                <h2>Step 5 — Review &amp; Submit</h2>
+                <span class="badge badge-review">5 of 5</span>
+            </div>
+
+            <div class="alert alert-warning">
+                <span>⚠️</span>
+                <span>Please review all information carefully. Once submitted, you cannot edit your application.</span>
+            </div>
+
+            <p class="review-section-title">Personal Details</p>
+            <div id="reviewPersonal"></div>
+
+            <p class="review-section-title">Next of Kin</p>
+            <div id="reviewKin"></div>
+
+            <p class="review-section-title">Room Preference &amp; Payment</p>
+            <div id="reviewRoom"></div>
+
+            <div class="form-group" style="margin-top:1rem">
+                <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;cursor:pointer">
+        <input type="checkbox" id="finalConfirm" style="margin-top:3px;width:16px;height:16px;flex-shrink:0"/>
+        <span style="font-size:0.85rem">I hereby confirm that all the information provided is true and correct, and I agree to abide by the rules and regulations of Popgum Boarding House.</span>
+      </label>
+            </div>
+
+            <div class="form-nav">
+                <button class="btn btn-outline" id="backStep4">← Back</button>
+                <button class="btn btn-accent btn-lg" id="submitApp">🚀 Submit Application</button>
+            </div>
+        </div>
+
+        <!-- SUCCESS -->
+        <div class="card step-section text-center" id="stepSuccess" style="padding:3rem 2rem">
+            <div style="font-size:4rem;margin-bottom:1rem">🎉</div>
+            <h2 style="color:var(--success);font-size:1.5rem;margin-bottom:0.5rem">Application Submitted!</h2>
+            <p style="color:var(--text-muted);max-width:420px;margin:0 auto 1.5rem">Your application has been received and is now pending review. You will be notified once the admin has processed it.</p>
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+                <a href="dashboard.html" class="btn btn-primary">View My Dashboard</a>
+                <a href="index.html" class="btn btn-outline">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const student = requireStudentAuth();
+            if (!student) return;
+
+            // Block re-application
+            const existing = DB.getApplicationByStudentId(student.id);
+            if (existing) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            // Pre-fill personal fields
+            document.getElementById('p_firstName').value = student.firstName || '';
+            document.getElementById('p_lastName').value = student.lastName || '';
+            document.getElementById('p_email').value = student.email || '';
+            document.getElementById('p_phone').value = student.phone || '';
+            document.getElementById('p_idNumber').value = student.idNumber || '';
+            document.getElementById('p_dob').value = student.dob || '';
+            document.getElementById('p_gender').value = student.gender || '';
+            document.getElementById('p_institution').value = student.institution || '';
+
+            // Set minimum check-in date to today
+            document.getElementById('r_checkIn').min = new Date().toISOString().split('T')[0];
+
+            // Populate room type options based on registered rooms & gender
+            function loadRoomOptions() {
+                const gender = document.getElementById('p_gender').value;
+                const select = document.getElementById('r_type');
+                const infoBox = document.getElementById('roomAvailabilityInfo');
+                select.innerHTML = '<option value="">-- Select preferred type --</option>';
+
+                if (!gender) {
+                    infoBox.style.display = 'none';
+                    return;
+                }
+
+                const rooms = DB.getRooms().filter(r => r.gender.toLowerCase() === gender);
+                const types = {};
+                rooms.forEach(r => {
+                    const key = r.capacity;
+                    if (!types[key]) types[key] = {
+                        capacity: r.capacity,
+                        total: 0,
+                        available: 0
+                    };
+                    types[key].total++;
+                    if (r.occupied < r.capacity) types[key].available++;
+                });
+
+                const sorted = Object.values(types).sort((a, b) => a.capacity - b.capacity);
+
+                if (sorted.length === 0) {
+                    infoBox.className = 'room-availability none';
+                    infoBox.innerHTML = '⚠️ No rooms are configured for your gender yet. Please contact the admin.';
+                    infoBox.style.display = 'block';
+                } else {
+                    const anyAvail = sorted.some(t => t.available > 0);
+                    infoBox.className = 'room-availability' + (anyAvail ? '' : ' none');
+                    infoBox.innerHTML = anyAvail ?
+                        `✔ Rooms are available for <strong>${gender}</strong> students. Please select your preferred type below.` :
+                        `⚠️ All rooms for <strong>${gender}</strong> students are currently full. You may still apply and will be added to a waitlist.`;
+                    infoBox.style.display = 'block';
+
+                    sorted.forEach(t => {
+                        const opt = document.createElement('option');
+                        opt.value = t.capacity;
+                        opt.textContent = `${capacityLabel(t.capacity)} Room (${t.available} of ${t.total} room${t.total > 1 ? 's' : ''} available)`;
+                        if (t.available === 0) opt.textContent += ' — Full';
+                        select.appendChild(opt);
+                    });
+                }
+            }
+
+            document.getElementById('p_gender').addEventListener('change', loadRoomOptions);
+            loadRoomOptions();
+
+            // ---- FILE UPLOAD ----
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('paymentFile');
+            const filePreview = document.getElementById('filePreview');
+            const filePreviewName = document.getElementById('filePreviewName');
+            let paymentFileData = null;
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            uploadArea.addEventListener('dragover', e => {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+            uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+            uploadArea.addEventListener('drop', e => {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                const file = e.dataTransfer.files[0];
+                if (file) processFile(file);
+            });
+
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files[0]) processFile(fileInput.files[0]);
+            });
+
+            function processFile(file) {
+                const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
+                if (!allowed.includes(file.type)) {
+                    showAlert(document.getElementById('alertBox'), 'danger', 'Invalid file type. Please upload JPG, PNG or PDF.');
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    showAlert(document.getElementById('alertBox'), 'danger', 'File is too large. Maximum allowed size is 5 MB.');
+                    return;
+                }
+                fileToBase64(file).then(data => {
+                    paymentFileData = {
+                        name: file.name,
+                        type: file.type,
+                        data
+                    };
+                    filePreviewName.textContent = file.name;
+                    filePreview.style.display = 'flex';
+                });
+            }
+
+            // ---- STEP NAVIGATION ----
+            let currentStep = 0;
+            const totalSteps = 5;
+
+            function showStep(n) {
+                for (let i = 0; i < totalSteps; i++) {
+                    document.getElementById(`step${i}`).classList.remove('active');
+                    const ind = document.getElementById(`stepInd${i}`);
+                    ind.classList.remove('active', 'done');
+                    if (i < n) ind.classList.add('done');
+                }
+                document.getElementById(`step${n}`).classList.add('active');
+                document.getElementById(`stepInd${n}`).classList.add('active');
+                currentStep = n;
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
+
+            // STEP 0 → 1
+            document.getElementById('nextStep0').addEventListener('click', () => {
+                const fields = [{
+                    el: document.getElementById('p_firstName'),
+                    msg: 'First name is required.'
+                }, {
+                    el: document.getElementById('p_lastName'),
+                    msg: 'Last name is required.'
+                }, {
+                    el: document.getElementById('p_phone'),
+                    msg: 'Phone number is required.'
+                }, {
+                    el: document.getElementById('p_idNumber'),
+                    msg: 'ID / Passport number is required.'
+                }, {
+                    el: document.getElementById('p_gender'),
+                    msg: 'Please select gender.'
+                }, {
+                    el: document.getElementById('p_nationality'),
+                    msg: 'Nationality is required.'
+                }, {
+                    el: document.getElementById('p_dob'),
+                    msg: 'Date of birth is required.'
+                }, {
+                    el: document.getElementById('p_institution'),
+                    msg: 'Institution is required.'
+                }, {
+                    el: document.getElementById('p_course'),
+                    msg: 'Course / programme is required.'
+                }, {
+                    el: document.getElementById('p_year'),
+                    msg: 'Year of study is required.'
+                }, ];
+                clearAllErrors(document.getElementById('step0'));
+                let valid = true;
+                fields.forEach(f => {
+                    if (!f.el.value.trim()) {
+                        showFieldError(f.el, f.msg);
+                        valid = false;
+                    }
+                });
+                if (valid) showStep(1);
+                else document.getElementById('step0').scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+
+            // STEP 1 → 2
+            document.getElementById('nextStep1').addEventListener('click', () => {
+                const fields = [{
+                    el: document.getElementById('k_name'),
+                    msg: 'Next of kin name is required.'
+                }, {
+                    el: document.getElementById('k_relationship'),
+                    msg: 'Please select relationship.'
+                }, {
+                    el: document.getElementById('k_phone'),
+                    msg: 'Next of kin phone is required.'
+                }, {
+                    el: document.getElementById('k_address'),
+                    msg: 'Next of kin address is required.'
+                }, ];
+                clearAllErrors(document.getElementById('step1'));
+                let valid = true;
+                fields.forEach(f => {
+                    if (!f.el.value.trim()) {
+                        showFieldError(f.el, f.msg);
+                        valid = false;
+                    }
+                });
+                if (valid) {
+                    loadRoomOptions();
+                    showStep(2);
+                }
+            });
+
+            document.getElementById('backStep1').addEventListener('click', () => showStep(0));
+
+            // STEP 2 → 3
+            document.getElementById('nextStep2').addEventListener('click', () => {
+                clearAllErrors(document.getElementById('step2'));
+                const typeEl = document.getElementById('r_type');
+                const checkInEl = document.getElementById('r_checkIn');
+                let valid = true;
+                if (!typeEl.value) {
+                    showFieldError(typeEl, 'Please select a room type.');
+                    valid = false;
+                }
+                if (!checkInEl.value) {
+                    showFieldError(checkInEl, 'Check-in date is required.');
+                    valid = false;
+                }
+                if (valid) showStep(3);
+            });
+
+            document.getElementById('backStep2').addEventListener('click', () => showStep(1));
+
+            // STEP 3 → 4
+            document.getElementById('nextStep3').addEventListener('click', () => {
+                clearAllErrors(document.getElementById('step3'));
+                document.getElementById('alertBox').innerHTML = '';
+                const refEl = document.getElementById('pay_ref');
+                let valid = true;
+                if (!refEl.value.trim()) {
+                    showFieldError(refEl, 'Payment reference is required.');
+                    valid = false;
+                }
+                if (!paymentFileData) {
+                    showAlert(document.getElementById('alertBox'), 'danger', 'Please upload your proof of payment.');
+                    valid = false;
+                }
+                if (valid) {
+                    buildReview();
+                    showStep(4);
+                }
+            });
+
+            document.getElementById('backStep3').addEventListener('click', () => showStep(2));
+            document.getElementById('backStep4').addEventListener('click', () => showStep(3));
+
+            // BUILD REVIEW
+            function buildReview() {
+                const row = (label, value) => `
+      <div class="summary-row">
+        <span class="label">${label}</span>
+        <span class="value">${value || '—'}</span>
+      </div>`;
+
+                document.getElementById('reviewPersonal').innerHTML =
+                    row('Full Name', `${document.getElementById('p_firstName').value} ${document.getElementById('p_lastName').value}`) +
+                    row('Email', document.getElementById('p_email').value) +
+                    row('Phone', document.getElementById('p_phone').value) +
+                    row('Gender', document.getElementById('p_gender').value) +
+                    row('ID / Passport', document.getElementById('p_idNumber').value) +
+                    row('Date of Birth', document.getElementById('p_dob').value) +
+                    row('Nationality', document.getElementById('p_nationality').value) +
+                    row('Institution', document.getElementById('p_institution').value) +
+                    row('Course', document.getElementById('p_course').value) +
+                    row('Year', document.getElementById('p_year').value);
+
+                document.getElementById('reviewKin').innerHTML =
+                    row('Full Name', document.getElementById('k_name').value) +
+                    row('Relationship', document.getElementById('k_relationship').value) +
+                    row('Phone', document.getElementById('k_phone').value) +
+                    row('Email', document.getElementById('k_email').value || 'N/A') +
+                    row('Address', document.getElementById('k_address').value);
+
+                const cap = document.getElementById('r_type').value;
+                document.getElementById('reviewRoom').innerHTML =
+                    row('Preferred Room Type', cap ? capacityLabel(+cap) + ' Room' : '—') +
+                    row('Check-in Date', document.getElementById('r_checkIn').value) +
+                    row('Notes', document.getElementById('r_notes').value || 'None') +
+                    row('Payment Reference', document.getElementById('pay_ref').value) +
+                    row('Proof of Payment', paymentFileData ? `📄 ${paymentFileData.name}` : '—');
+            }
+
+            // SUBMIT
+            document.getElementById('submitApp').addEventListener('click', () => {
+                document.getElementById('alertBox').innerHTML = '';
+                if (!document.getElementById('finalConfirm').checked) {
+                    showAlert(document.getElementById('alertBox'), 'danger', 'Please confirm that your information is correct before submitting.');
+                    return;
+                }
+
+                const app = {
+                    studentId: student.id,
+                    studentName: `${document.getElementById('p_firstName').value} ${document.getElementById('p_lastName').value}`,
+                    studentEmail: document.getElementById('p_email').value,
+                    gender: document.getElementById('p_gender').value,
+                    personal: {
+                        firstName: document.getElementById('p_firstName').value,
+                        lastName: document.getElementById('p_lastName').value,
+                        email: document.getElementById('p_email').value,
+                        phone: document.getElementById('p_phone').value,
+                        idNumber: document.getElementById('p_idNumber').value,
+                        dob: document.getElementById('p_dob').value,
+                        nationality: document.getElementById('p_nationality').value,
+                        institution: document.getElementById('p_institution').value,
+                        studentNumber: document.getElementById('p_studentNumber').value,
+                        course: document.getElementById('p_course').value,
+                        year: document.getElementById('p_year').value,
+                    },
+                    nextOfKin: {
+                        name: document.getElementById('k_name').value,
+                        relationship: document.getElementById('k_relationship').value,
+                        phone: document.getElementById('k_phone').value,
+                        email: document.getElementById('k_email').value,
+                        address: document.getElementById('k_address').value,
+                        altPhone: document.getElementById('k_altPhone').value,
+                    },
+                    room: {
+                        preferredCapacity: +document.getElementById('r_type').value,
+                        checkIn: document.getElementById('r_checkIn').value,
+                        notes: document.getElementById('r_notes').value,
+                    },
+                    payment: {
+                        reference: document.getElementById('pay_ref').value,
+                        file: paymentFileData,
+                    }
+                };
+
+                DB.addApplication(app);
+
+                // Hide all steps and show success
+                for (let i = 0; i < totalSteps; i++) document.getElementById(`step${i}`).classList.remove('active');
+                document.getElementById('progressSteps').style.display = 'none';
+                document.getElementById('stepSuccess').classList.add('active');
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

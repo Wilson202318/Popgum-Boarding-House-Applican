@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Room Management – Popgum Boarding House</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .room-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+        
+        .room-mgmt-card {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .room-mgmt-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .room-card-top {
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .room-card-top .room-num {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .room-card-top .room-gender {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+        
+        .room-card-top .room-gender.male {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .room-card-top .room-gender.female {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+        
+        .room-progress-wrap {
+            padding: 0 1.2rem 0.5rem;
+        }
+        
+        .occ-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        
+        .occ-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            overflow: hidden;
+        }
+        
+        .occ-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--success);
+            transition: width 0.4s;
+        }
+        
+        .occ-fill.full {
+            background: var(--danger);
+        }
+        
+        .occ-fill.partial {
+            background: var(--warning);
+        }
+        
+        .room-card-body {
+            padding: 0.7rem 1.2rem 1rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .room-card-body p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        
+        .room-card-actions {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .capacity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .add-room-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--primary);
+            font-size: 1.6rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: var(--transition);
+        }
+        
+        .add-room-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .modal-detail label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        
+        .occupied-list {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        
+        .occupied-list li {
+            padding: 4px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        #alertBox {
+            min-height: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🏠</div>
+            <div><strong>Popgum</strong> <span>Admin</span></div>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="admin-rooms.html" class="active">Room Management</a></li>
+            <li><a href="admin-settings.html">House Settings</a></li>
+            <li><a href="#" id="adminLogoutBtn" class="btn-nav">Logout</a></li>
+        </ul>
+        <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-user">
+                <div class="avatar">A</div>
+                <p>Administrator</p>
+                <span>Room Manager</span>
+            </div>
+            <nav>
+                <a href="admin-dashboard.html"><span class="icon">📊</span> Dashboard</a>
+                <a href="admin-rooms.html" class="active"><span class="icon">🛏️</span> Room Management</a>
+                <a href="admin-settings.html"><span class="icon">⚙️</span> House Settings</a>
+                <a href="#" id="adminLogoutSide"><span class="icon">🚪</span> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+            <div id="alertBox"></div>
+
+            <div class="page-header">
+                <h1>Room Management</h1>
+                <p>Configure rooms, capacities and gender allocation for the boarding house.</p>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats-grid" id="roomStatsGrid"></div>
+
+            <!-- FILTER -->
+            <div style="display:flex;gap:0.8rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
+                <select id="filterGender" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Poppins',sans-serif;font-size:0.85rem;outline:none">
+        <option value="">All Rooms</option>
+        <option value="male">Male Only</option>
+        <option value="female">Female Only</option>
+      </select>
+                <select id="filterStatus" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Poppins',sans-serif;font-size:0.85rem;outline:none">
+        <option value="">All Statuses</option>
+        <option value="available">Available</option>
+        <option value="full">Full</option>
+      </select>
+                <button class="btn btn-primary" onclick="openAddRoomModal()">＋ Add New Room</button>
+            </div>
+
+            <!-- ROOM GRID -->
+            <div class="room-cards-grid" id="roomsGrid"></div>
+            <p id="noRoomsMsg" class="text-muted text-center hidden" style="padding:2rem">No rooms found. Click "Add New Room" to get started.</p>
+
+            <!-- BULK ADD SECTION -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h2>Bulk Add Rooms</h2>
+                </div>
+                <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:1rem">Quickly add multiple rooms of the same type.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="bulk_gender" class="form-control">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Capacity (persons per room)</label>
+                        <select id="bulk_capacity" class="form-control">
+            <option value="1">1 Person (Single)</option>
+            <option value="2" selected>2 Persons (Double)</option>
+            <option value="3">3 Persons (Triple)</option>
+            <option value="4">4 Persons (Quad)</option>
+            <option value="5">5 Persons</option>
+            <option value="6">6 Persons</option>
+          </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Rooms to Add</label>
+                        <input type="number" id="bulk_count" class="form-control" value="1" min="1" max="50" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Floor / Block (optional)</label>
+                        <input type="text" id="bulk_floor" class="form-control" placeholder="e.g. Ground Floor" />
+                    </div>
+                    <div class="form-group">
+                        <label>Room Name Prefix</label>
+                        <input type="text" id="bulk_prefix" class="form-control" placeholder="e.g. B (→ B-101, B-102…)" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="bulk_desc" class="form-control" placeholder="e.g. Shared bathroom, furnished" />
+                </div>
+                <button class="btn btn-accent" id="bulkAddBtn">＋ Add Rooms</button>
+                <div id="bulkAlert" style="margin-top:10px;min-height:10px"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ADD / EDIT ROOM MODAL -->
+    <div class="modal-overlay" id="roomModal">
+        <div class="modal">
+            <button class="close-btn" id="closeRoomModal">✕</button>
+            <h2 id="roomModalTitle">Add New Room</h2>
+
+            <form id="roomForm" novalidate>
+                <input type="hidden" id="editRoomId" />
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Room Name / Number <span class="required">*</span></label>
+                        <input type="text" id="rm_name" class="form-control" placeholder="e.g. B-101" />
+                    </div>
+                    <div class="form-group">
+                        <label>Gender <span class="required">*</span></label>
+                        <select id="rm_gender" class="form-control">
+            <option value="">-- Select --</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Capacity (persons) <span class="required">*</span></label>
+                        <select id="rm_capacity" class="form-control">
+            <option value="">-- Select --</option>
+            <option value="1">1 Person (Single)</option>
+            <option value="2">2 Persons (Double)</option>
+            <option value="3">3 Persons (Triple)</option>
+            <option value="4">4 Persons (Quad)</option>
+            <option value="5">5 Persons</option>
+            <option value="6">6 Persons</option>
+          </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Floor / Block</label>
+                        <input type="text" id="rm_floor" class="form-control" placeholder="e.g. 1st Floor" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="rm_desc" class="form-control" placeholder="e.g. En-suite, furnished" />
+                </div>
+
+                <div id="roomModalAlert" style="min-height:10px;margin-top:8px"></div>
+
+                <div style="display:flex;gap:8px;margin-top:1rem">
+                    <button type="button" class="btn btn-outline" id="cancelRoomModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveRoomBtn">Save Room</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- VIEW ROOM MODAL -->
+    <div class="modal-overlay" id="viewRoomModal">
+        <div class="modal">
+            <button class="close-btn" id="closeViewModal">✕</button>
+            <h2 id="viewRoomTitle">Room Details</h2>
+            <div id="viewRoomBody" class="modal-detail"></div>
+            <div id="viewRoomOccupants" style="margin-top:1rem"></div>
+            <div style="margin-top:1rem">
+                <button class="btn btn-outline" id="closeViewModalBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAdminAuth()) return;
+
+            initHamburger();
+
+            const logoutFn = e => {
+                e.preventDefault();
+                DB.logoutAdmin();
+                window.location.href = 'admin-login.html';
+            };
+            document.getElementById('adminLogoutBtn').addEventListener('click', logoutFn);
+            document.getElementById('adminLogoutSide').addEventListener('click', logoutFn);
+
+            document.getElementById('filterGender').addEventListener('change', renderRooms);
+            document.getElementById('filterStatus').addEventListener('change', renderRooms);
+
+            document.getElementById('closeRoomModal').addEventListener('click', closeModal);
+            document.getElementById('cancelRoomModal').addEventListener('click', closeModal);
+            document.getElementById('roomModal').addEventListener('click', e => {
+                if (e.target === document.getElementById('roomModal')) closeModal();
+            });
+
+            document.getElementById('closeViewModal').addEventListener('click', () => document.getElementById('viewRoomModal').classList.remove('open'));
+            document.getElementById('closeViewModalBtn').addEventListener('click', () => document.getElementById('viewRoomModal').classList.remove('open'));
+            document.getElementById('viewRoomModal').addEventListener('click', e => {
+                if (e.target === document.getElementById('viewRoomModal')) document.getElementById('viewRoomModal').classList.remove('open');
+            });
+
+            document.getElementById('roomForm').addEventListener('submit', saveRoom);
+
+            document.getElementById('bulkAddBtn').addEventListener('click', bulkAddRooms);
+
+            renderRoomStats();
+            renderRooms();
+        });
+
+        function renderRoomStats() {
+            const rooms = DB.getRooms();
+            const total = rooms.length;
+            const maleRooms = rooms.filter(r => r.gender === 'male').length;
+            const femRooms = rooms.filter(r => r.gender === 'female').length;
+            const totalBeds = rooms.reduce((s, r) => s + r.capacity, 0);
+            const occupied = rooms.reduce((s, r) => s + r.occupied, 0);
+            const avail = totalBeds - occupied;
+
+            document.getElementById('roomStatsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon blue">🏠</div><div class="stat-info"><p>${total}</p><span>Total Rooms</span></div></div>
+    <div class="stat-card"><div class="stat-icon blue">👨</div><div class="stat-info"><p>${maleRooms}</p><span>Male Rooms</span></div></div>
+    <div class="stat-card"><div class="stat-icon red">👩</div><div class="stat-info"><p>${femRooms}</p><span>Female Rooms</span></div></div>
+    <div class="stat-card"><div class="stat-icon amber">🛏️</div><div class="stat-info"><p>${totalBeds}</p><span>Total Beds</span></div></div>
+    <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><p>${avail}</p><span>Available Beds</span></div></div>
+    <div class="stat-card"><div class="stat-icon red">👤</div><div class="stat-info"><p>${occupied}</p><span>Occupied Beds</span></div></div>
+  `;
+        }
+
+        function renderRooms() {
+            const genderF = document.getElementById('filterGender').value;
+            const statusF = document.getElementById('filterStatus').value;
+            let rooms = DB.getRooms();
+
+            if (genderF) rooms = rooms.filter(r => r.gender === genderF);
+            if (statusF === 'available') rooms = rooms.filter(r => r.occupied < r.capacity);
+            if (statusF === 'full') rooms = rooms.filter(r => r.occupied >= r.capacity);
+
+            const grid = document.getElementById('roomsGrid');
+            const noMsg = document.getElementById('noRoomsMsg');
+
+            if (rooms.length === 0) {
+                grid.innerHTML = '';
+                noMsg.classList.remove('hidden');
+                return;
+            }
+            noMsg.classList.add('hidden');
+
+            grid.innerHTML = rooms.map(r => {
+                        const pct = r.capacity > 0 ? Math.round((r.occupied / r.capacity) * 100) : 0;
+                        const fillCls = pct >= 100 ? 'full' : pct >= 50 ? 'partial' : '';
+                        const avail = r.capacity - r.occupied;
+
+                        return `
+      <div class="room-mgmt-card">
+        <div class="room-card-top">
+          <span class="room-num">🛏️ ${r.name}</span>
+          <span class="room-gender ${r.gender}">${r.gender === 'male' ? '👨 Male' : '👩 Female'}</span>
+        </div>
+        <div class="room-progress-wrap">
+          <div class="occ-label">
+            <span>${r.occupied} / ${r.capacity} beds occupied</span>
+            <span>${avail} available</span>
+          </div>
+          <div class="occ-bar"><div class="occ-fill ${fillCls}" style="width:${pct}%"></div></div>
+        </div>
+        <div class="room-card-body">
+          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <span class="capacity-badge">👥 ${capacityLabel(r.capacity)}</span>
+            ${r.floor ? `<span class="capacity-badge">🏢 ${r.floor}</span>` : ''}
+          </div>
+          <p>${r.description || 'No description.'}</p>
+          <div class="room-card-actions">
+            <button class="btn btn-sm" style="background:#dbeafe;color:#1e40af" onclick="viewRoom('${r.id}')">👁 View</button>
+            <button class="btn btn-sm btn-outline" onclick="editRoom('${r.id}')">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteRoom('${r.id}')">🗑 Delete</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openAddRoomModal() {
+  document.getElementById('roomModalTitle').textContent = 'Add New Room';
+  document.getElementById('roomForm').reset();
+  document.getElementById('editRoomId').value = '';
+  document.getElementById('roomModalAlert').innerHTML = '';
+  document.getElementById('roomModal').classList.add('open');
+}
+
+function editRoom(id) {
+  const room = DB.getRooms().find(r => r.id === id);
+  if (!room) return;
+  document.getElementById('roomModalTitle').textContent = `Edit Room – ${room.name}`;
+  document.getElementById('editRoomId').value = room.id;
+  document.getElementById('rm_name').value     = room.name;
+  document.getElementById('rm_gender').value   = room.gender;
+  document.getElementById('rm_capacity').value = room.capacity;
+  document.getElementById('rm_floor').value    = room.floor || '';
+  document.getElementById('rm_desc').value     = room.description || '';
+  document.getElementById('roomModalAlert').innerHTML = '';
+  document.getElementById('roomModal').classList.add('open');
+}
+
+function saveRoom(e) {
+  e.preventDefault();
+  clearAllErrors(document.getElementById('roomForm'));
+  const alertEl = document.getElementById('roomModalAlert');
+
+  const nameEl  = document.getElementById('rm_name');
+  const genEl   = document.getElementById('rm_gender');
+  const capEl   = document.getElementById('rm_capacity');
+  let valid = true;
+
+  if (!nameEl.value.trim()) { showFieldError(nameEl, 'Room name is required.'); valid = false; }
+  if (!genEl.value)         { showFieldError(genEl, 'Please select gender.'); valid = false; }
+  if (!capEl.value)         { showFieldError(capEl, 'Please select capacity.'); valid = false; }
+  if (!valid) return;
+
+  const data = {
+    name:        nameEl.value.trim(),
+    gender:      genEl.value,
+    capacity:    +capEl.value,
+    floor:       document.getElementById('rm_floor').value.trim(),
+    description: document.getElementById('rm_desc').value.trim(),
+  };
+
+  const editId = document.getElementById('editRoomId').value;
+  if (editId) {
+    DB.updateRoom(editId, data);
+    showAlert(alertEl, 'success', 'Room updated successfully.');
+  } else {
+    DB.addRoom(data);
+    showAlert(alertEl, 'success', 'Room added successfully.');
+  }
+
+  renderRoomStats();
+  renderRooms();
+  setTimeout(closeModal, 1000);
+}
+
+function deleteRoom(id) {
+  const room = DB.getRooms().find(r => r.id === id);
+  if (!room) return;
+  if (room.occupied > 0) {
+    showAlert(document.getElementById('alertBox'), 'danger', `Cannot delete Room ${room.name} — it has ${room.occupied} assigned student(s).`);
+    return;
+  }
+  if (!confirm(`Are you sure you want to delete Room ${room.name}? This cannot be undone.`)) return;
+  DB.deleteRoom(id);
+  showAlert(document.getElementById('alertBox'), 'success', `Room ${room.name} deleted.`);
+  renderRoomStats();
+  renderRooms();
+}
+
+function viewRoom(id) {
+  const room = DB.getRooms().find(r => r.id === id);
+  if (!room) return;
+  document.getElementById('viewRoomTitle').textContent = `Room ${room.name}`;
+
+  const f = (label, value) => `<label>${label}</label><p>${value || '—'}</p>`;
+  document.getElementById('viewRoomBody').innerHTML =
+    f('Room Name', room.name) + f('Gender', room.gender) +
+    f('Capacity', `${capacityLabel(room.capacity)} (${room.capacity} persons)`) +
+    f('Floor / Block', room.floor || 'N/A') +
+    f('Description', room.description || 'N/A') +
+    f('Occupied', `${room.occupied} / ${room.capacity} beds`) +
+    f('Available', `${room.capacity - room.occupied} bed${room.capacity - room.occupied !== 1 ? 's' : ''}`);
+
+  // Show assigned students names
+  let occupantsHtml = '';
+  if (room.assignedStudents && room.assignedStudents.length > 0) {
+    const apps = DB.getApplications().filter(a => room.assignedStudents.includes(a.studentId));
+    occupantsHtml = `
+      <label>Assigned Students</label>
+      <ul class="occupied-list">
+        ${apps.map(a => `<li>${a.studentName || a.studentId}</li>`).join('') || '<li>None</li>'}
+      </ul>`;
+  } else {
+    occupantsHtml = '<label>Assigned Students</label><p>None yet.</p>';
+  }
+  document.getElementById('viewRoomOccupants').innerHTML = occupantsHtml;
+
+  document.getElementById('viewRoomModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('roomModal').classList.remove('open');
+}
+
+function bulkAddRooms() {
+  const gender   = document.getElementById('bulk_gender').value;
+  const capacity = +document.getElementById('bulk_capacity').value;
+  const count    = +document.getElementById('bulk_count').value;
+  const floor    = document.getElementById('bulk_floor').value.trim();
+  const prefix   = document.getElementById('bulk_prefix').value.trim() || (gender === 'male' ? 'B' : 'G');
+  const desc     = document.getElementById('bulk_desc').value.trim();
+  const alertEl  = document.getElementById('bulkAlert');
+
+  if (!count || count < 1 || count > 50) {
+    showAlert(alertEl, 'danger', 'Please enter a valid number of rooms (1–50).');
+    return;
+  }
+
+  const existing = DB.getRooms();
+  // Find next room number for this prefix
+  const nums = existing
+    .filter(r => r.name.startsWith(prefix + '-'))
+    .map(r => parseInt(r.name.replace(prefix + '-', '')) || 0);
+  let nextNum = (nums.length > 0 ? Math.max(...nums) : 100) + 1;
+
+  for (let i = 0; i < count; i++) {
+    DB.addRoom({
+      name:        `${prefix}-${nextNum + i}`,
+      gender,
+      capacity,
+      floor,
+      description: desc,
+    });
+  }
+
+  showAlert(alertEl, 'success', `${count} room${count > 1 ? 's' : ''} added successfully!`);
+  renderRoomStats();
+  renderRooms();
+
+  // Reset form
+  document.getElementById('bulk_count').value  = 1;
+  document.getElementById('bulk_floor').value  = '';
+  document.getElementById('bulk_prefix').value = '';
+  document.getElementById('bulk_desc').value   = '';
+}
+    </script>
+</body>
+
+</html>

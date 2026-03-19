@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Registration – Popgum Boarding House</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a3c5e 0%, #2563a8 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .auth-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        
+        .auth-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 620px;
+            overflow: hidden;
+        }
+        
+        .auth-header {
+            background: linear-gradient(135deg, #1a3c5e, #2563a8);
+            padding: 2rem;
+            text-align: center;
+            color: #fff;
+        }
+        
+        .auth-header .logo-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+        
+        .auth-header h2 {
+            font-size: 1.4rem;
+        }
+        
+        .auth-header p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+        
+        .auth-body {
+            padding: 2rem;
+        }
+        
+        .auth-footer-link {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .auth-footer-link a {
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+        
+        .password-wrap {
+            position: relative;
+        }
+        
+        .password-wrap input {
+            padding-right: 44px;
+        }
+        
+        .toggle-pw {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        
+        .strength-bar {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 6px;
+            background: var(--border);
+            overflow: hidden;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: all 0.3s;
+            width: 0;
+        }
+        
+        .strength-text {
+            font-size: 0.75rem;
+            margin-top: 3px;
+        }
+        
+        .nav-top {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .nav-top a {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.85rem;
+        }
+        
+        .nav-top .logo {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        #alertBox {
+            min-height: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="nav-top">
+        <a href="index.html" class="logo">🏠 Popgum Boarding House</a>
+        <a href="index.html">← Back to Home</a>
+    </div>
+
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo-icon">📝</div>
+                <h2>Create an Account</h2>
+                <p>Register to start your accommodation application</p>
+            </div>
+            <div class="auth-body">
+                <div id="alertBox"></div>
+
+                <form id="registerForm" novalidate>
+                    <p class="section-title">Personal Details</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name <span class="required">*</span></label>
+                            <input type="text" id="firstName" class="form-control" placeholder="John" />
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name <span class="required">*</span></label>
+                            <input type="text" id="lastName" class="form-control" placeholder="Doe" />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Address <span class="required">*</span></label>
+                            <input type="email" id="email" class="form-control" placeholder="john@email.com" autocomplete="email" />
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number <span class="required">*</span></label>
+                            <input type="tel" id="phone" class="form-control" placeholder="+27 81 000 0000" />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="idNumber">ID / Passport Number <span class="required">*</span></label>
+                            <input type="text" id="idNumber" class="form-control" placeholder="ID or Passport No." />
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender <span class="required">*</span></label>
+                            <select id="gender" class="form-control">
+              <option value="">-- Select --</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dob">Date of Birth <span class="required">*</span></label>
+                            <input type="date" id="dob" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label for="institution">Institution / University <span class="required">*</span></label>
+                            <input type="text" id="institution" class="form-control" placeholder="Name of your institution" />
+                        </div>
+                    </div>
+
+                    <hr class="divider" />
+                    <p class="section-title">Account Security</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">Password <span class="required">*</span></label>
+                            <div class="password-wrap">
+                                <input type="password" id="password" class="form-control" placeholder="Create a password" autocomplete="new-password" />
+                                <button type="button" class="toggle-pw" id="togglePw">👁</button>
+                            </div>
+                            <div class="strength-bar">
+                                <div class="strength-fill" id="strengthFill"></div>
+                            </div>
+                            <p class="strength-text" id="strengthText"></p>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+                            <div class="password-wrap">
+                                <input type="password" id="confirmPassword" class="form-control" placeholder="Repeat your password" autocomplete="new-password" />
+                                <button type="button" class="toggle-pw" id="togglePw2">👁</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:0.5rem">
+                        <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;cursor:pointer">
+            <input type="checkbox" id="agreeTerms" style="margin-top:3px;width:16px;height:16px;flex-shrink:0"/>
+            <span style="font-size:0.85rem">I agree to the <strong>terms and conditions</strong> of Popgum Boarding House and confirm that the information provided is accurate.</span>
+          </label>
+                        <p class="error-msg hidden" id="termsError">You must agree to the terms and conditions.</p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+
+                <div class="auth-footer-link">
+                    Already have an account? <a href="login.html">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (DB.getCurrentStudent()) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            const form = document.getElementById('registerForm');
+            const alertBox = document.getElementById('alertBox');
+            const pwEl = document.getElementById('password');
+            const pw2El = document.getElementById('confirmPassword');
+            const fillEl = document.getElementById('strengthFill');
+            const textEl = document.getElementById('strengthText');
+
+            // Toggle password visibility
+            document.getElementById('togglePw').addEventListener('click', () => {
+                pwEl.type = pwEl.type === 'password' ? 'text' : 'password';
+            });
+            document.getElementById('togglePw2').addEventListener('click', () => {
+                pw2El.type = pw2El.type === 'password' ? 'text' : 'password';
+            });
+
+            // Password strength
+            pwEl.addEventListener('input', () => {
+                const s = checkPasswordStrength(pwEl.value);
+                const widths = {
+                    Weak: '25%',
+                    Fair: '50%',
+                    Good: '75%',
+                    Strong: '100%'
+                };
+                fillEl.style.width = widths[s.level] || '0';
+                fillEl.style.background = s.color;
+                textEl.textContent = pwEl.value ? `Strength: ${s.level}` : '';
+                textEl.style.color = s.color;
+            });
+
+            form.addEventListener('submit', e => {
+                e.preventDefault();
+                clearAllErrors(form);
+                alertBox.innerHTML = '';
+
+                const fields = {
+                    firstName: document.getElementById('firstName'),
+                    lastName: document.getElementById('lastName'),
+                    email: document.getElementById('email'),
+                    phone: document.getElementById('phone'),
+                    idNumber: document.getElementById('idNumber'),
+                    gender: document.getElementById('gender'),
+                    dob: document.getElementById('dob'),
+                    institution: document.getElementById('institution'),
+                };
+
+                let valid = true;
+
+                if (!fields.firstName.value.trim()) {
+                    showFieldError(fields.firstName, 'First name is required.');
+                    valid = false;
+                }
+                if (!fields.lastName.value.trim()) {
+                    showFieldError(fields.lastName, 'Last name is required.');
+                    valid = false;
+                }
+
+                if (!fields.email.value.trim()) {
+                    showFieldError(fields.email, 'Email is required.');
+                    valid = false;
+                } else if (!validateEmail(fields.email.value.trim())) {
+                    showFieldError(fields.email, 'Enter a valid email address.');
+                    valid = false;
+                } else if (DB.getStudentByEmail(fields.email.value.trim())) {
+                    showFieldError(fields.email, 'This email is already registered.');
+                    valid = false;
+                }
+
+                if (!fields.phone.value.trim()) {
+                    showFieldError(fields.phone, 'Phone number is required.');
+                    valid = false;
+                } else if (!validatePhone(fields.phone.value)) {
+                    showFieldError(fields.phone, 'Enter a valid phone number.');
+                    valid = false;
+                }
+
+                if (!fields.idNumber.value.trim()) {
+                    showFieldError(fields.idNumber, 'ID / Passport number is required.');
+                    valid = false;
+                }
+                if (!fields.gender.value) {
+                    showFieldError(fields.gender, 'Please select your gender.');
+                    valid = false;
+                }
+                if (!fields.dob.value) {
+                    showFieldError(fields.dob, 'Date of birth is required.');
+                    valid = false;
+                }
+                if (!fields.institution.value.trim()) {
+                    showFieldError(fields.institution, 'Institution name is required.');
+                    valid = false;
+                }
+
+                if (!pwEl.value) {
+                    showFieldError(pwEl, 'Password is required.');
+                    valid = false;
+                } else if (pwEl.value.length < 6) {
+                    showFieldError(pwEl, 'Password must be at least 6 characters.');
+                    valid = false;
+                }
+
+                if (!pw2El.value) {
+                    showFieldError(pw2El, 'Please confirm your password.');
+                    valid = false;
+                } else if (pwEl.value !== pw2El.value) {
+                    showFieldError(pw2El, 'Passwords do not match.');
+                    valid = false;
+                }
+
+                const termsEl = document.getElementById('agreeTerms');
+                const termsError = document.getElementById('termsError');
+                if (!termsEl.checked) {
+                    termsError.classList.remove('hidden');
+                    valid = false;
+                } else {
+                    termsError.classList.add('hidden');
+                }
+
+                if (!valid) {
+                    showAlert(alertBox, 'danger', 'Please fix the errors below before continuing.');
+                    return;
+                }
+
+                const student = DB.addStudent({
+                    firstName: fields.firstName.value.trim(),
+                    lastName: fields.lastName.value.trim(),
+                    email: fields.email.value.trim().toLowerCase(),
+                    phone: fields.phone.value.trim(),
+                    idNumber: fields.idNumber.value.trim(),
+                    gender: fields.gender.value,
+                    dob: fields.dob.value,
+                    institution: fields.institution.value.trim(),
+                    password: pwEl.value,
+                });
+
+                DB.setCurrentStudent(student);
+                showAlert(alertBox, 'success', 'Account created successfully! Redirecting to application form…');
+                setTimeout(() => window.location.href = 'apply.html', 1200);
+            });
+        });
+    </script>
+</body>
+
+</html>

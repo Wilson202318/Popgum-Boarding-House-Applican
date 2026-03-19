@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard – Popgum Boarding House</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-bar {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .filter-bar select,
+        .filter-bar input {
+            padding: 8px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        
+        .filter-bar select:focus,
+        .filter-bar input:focus {
+            border-color: var(--primary-light);
+        }
+        
+        .app-row td {
+            vertical-align: middle;
+        }
+        
+        .view-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--primary-light);
+            font-size: 1.1rem;
+        }
+        
+        .modal-detail label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 3px;
+        }
+        
+        .modal-detail p {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .proof-img {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-top: 4px;
+            cursor: pointer;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 7px 18px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        
+        .note-area {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            resize: vertical;
+            min-height: 70px;
+            outline: none;
+            margin-top: 4px;
+        }
+        
+        .note-area:focus {
+            border-color: var(--primary-light);
+        }
+        
+        .decision-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .decision-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        #alertBoxAdmin {
+            min-height: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🏠</div>
+            <div><strong>Popgum</strong> <span>Admin</span></div>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="admin-dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="admin-rooms.html">Room Management</a></li>
+            <li><a href="admin-settings.html">House Settings</a></li>
+            <li><a href="#" id="adminLogoutBtn" class="btn-nav">Logout</a></li>
+        </ul>
+        <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-user">
+                <div class="avatar">A</div>
+                <p>Administrator</p>
+                <span>Landlord Portal</span>
+            </div>
+            <nav>
+                <a href="admin-dashboard.html" class="active"><span class="icon">📊</span> Dashboard</a>
+                <a href="admin-rooms.html"><span class="icon">🛏️</span> Room Management</a>
+                <a href="admin-settings.html"><span class="icon">⚙️</span> House Settings</a>
+                <a href="#" id="adminLogoutSide"><span class="icon">🚪</span> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- CONTENT -->
+        <main class="dashboard-content">
+            <div id="alertBoxAdmin"></div>
+
+            <div class="page-header">
+                <h1>Admin Dashboard</h1>
+                <p>Manage student applications and accommodation assignments.</p>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <!-- FILTER BAR -->
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search by name or email…" style="flex:1;min-width:180px" />
+                <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="pending">Pending</option>
+        <option value="under_review">Under Review</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+                <select id="genderFilter">
+        <option value="">All Genders</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+            </div>
+
+            <!-- TABLE -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Applications <span id="appCountBadge" class="badge badge-review" style="margin-left:8px">0</span></h2>
+                    <button class="btn btn-sm btn-outline" onclick="renderTable()">🔄 Refresh</button>
+                </div>
+                <div class="table-wrap">
+                    <table id="appsTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Gender</th>
+                                <th>Institution</th>
+                                <th>Pref. Room</th>
+                                <th>Check-in</th>
+                                <th>Submitted</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appsTableBody"></tbody>
+                    </table>
+                </div>
+                <p id="noAppsMsg" class="text-muted text-center hidden" style="padding:2rem">No applications found.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== APPLICATION DETAIL MODAL ===== -->
+    <div class="modal-overlay" id="appModal">
+        <div class="modal" style="max-width:680px">
+            <button class="close-btn" id="closeModal">✕</button>
+            <h2 id="modalTitle">Application Details</h2>
+
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchModalTab('personal', this)">Personal</button>
+                <button class="tab-btn" onclick="switchModalTab('kin', this)">Next of Kin</button>
+                <button class="tab-btn" onclick="switchModalTab('room', this)">Room</button>
+                <button class="tab-btn" onclick="switchModalTab('payment', this)">Payment</button>
+                <button class="tab-btn" onclick="switchModalTab('action', this)">Decision</button>
+            </div>
+
+            <!-- Personal -->
+            <div id="modalPersonal" class="modal-detail"></div>
+            <!-- Kin -->
+            <div id="modalKin" class="modal-detail hidden"></div>
+            <!-- Room -->
+            <div id="modalRoom" class="modal-detail hidden"></div>
+            <!-- Payment -->
+            <div id="modalPayment" class="modal-detail hidden"></div>
+            <!-- Decision -->
+            <div id="modalAction" class="modal-detail hidden">
+                <div class="decision-section">
+                    <p style="font-weight:600;margin-bottom:8px">Current Status: <span id="currentStatusLabel"></span></p>
+                    <label for="adminNote">Admin Note / Reason (optional):</label>
+                    <textarea class="note-area" id="adminNote" placeholder="Enter a note for the student…"></textarea>
+                    <div class="decision-btns">
+                        <button class="btn btn-sm" style="background:#dbeafe;color:#1e40af" id="btnMarkReview">🔍 Mark Under Review</button>
+                        <button class="btn btn-sm btn-success" id="btnApprove">✅ Approve</button>
+                        <button class="btn btn-sm btn-danger" id="btnReject">❌ Reject</button>
+                    </div>
+                    <div id="modalActionAlert" style="margin-top:10px"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAdminAuth()) return;
+
+            initHamburger();
+
+            const logoutFn = (e) => {
+                e.preventDefault();
+                DB.logoutAdmin();
+                window.location.href = 'admin-login.html';
+            };
+            document.getElementById('adminLogoutBtn').addEventListener('click', logoutFn);
+            document.getElementById('adminLogoutSide').addEventListener('click', logoutFn);
+
+            renderStats();
+            renderTable();
+
+            document.getElementById('searchInput').addEventListener('input', renderTable);
+            document.getElementById('statusFilter').addEventListener('change', renderTable);
+            document.getElementById('genderFilter').addEventListener('change', renderTable);
+
+            document.getElementById('closeModal').addEventListener('click', () => {
+                document.getElementById('appModal').classList.remove('open');
+            });
+            document.getElementById('appModal').addEventListener('click', e => {
+                if (e.target === document.getElementById('appModal')) document.getElementById('appModal').classList.remove('open');
+            });
+        });
+
+        function renderStats() {
+            const apps = DB.getApplications();
+            const rooms = DB.getRooms();
+
+            const total = apps.length;
+            const pending = apps.filter(a => a.status === 'pending').length;
+            const approved = apps.filter(a => a.status === 'approved').length;
+            const rejected = apps.filter(a => a.status === 'rejected').length;
+            const totalBeds = rooms.reduce((s, r) => s + r.capacity, 0);
+            const occupied = rooms.reduce((s, r) => s + r.occupied, 0);
+
+            document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><p>${total}</p><span>Total Applications</span></div></div>
+    <div class="stat-card"><div class="stat-icon amber">⏳</div><div class="stat-info"><p>${pending}</p><span>Pending Review</span></div></div>
+    <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><p>${approved}</p><span>Approved</span></div></div>
+    <div class="stat-card"><div class="stat-icon red">❌</div><div class="stat-info"><p>${rejected}</p><span>Rejected</span></div></div>
+    <div class="stat-card"><div class="stat-icon blue">🛏️</div><div class="stat-info"><p>${totalBeds - occupied} / ${totalBeds}</p><span>Beds Available</span></div></div>
+  `;
+        }
+
+        function renderTable() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const statusF = document.getElementById('statusFilter').value;
+            const genderF = document.getElementById('genderFilter').value;
+            const apps = DB.getApplications();
+
+            const filtered = apps.filter(a => {
+                const name = (a.studentName || '').toLowerCase();
+                const email = (a.studentEmail || '').toLowerCase();
+                const matchSearch = !search || name.includes(search) || email.includes(search);
+                const matchStatus = !statusF || a.status === statusF;
+                const matchGender = !genderF || (a.gender || '').toLowerCase() === genderF;
+                return matchSearch && matchStatus && matchGender;
+            });
+
+            document.getElementById('appCountBadge').textContent = filtered.length;
+            const tbody = document.getElementById('appsTableBody');
+            const noMsg = document.getElementById('noAppsMsg');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                noMsg.classList.remove('hidden');
+                return;
+            }
+            noMsg.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map((a, i) => `
+    <tr class="app-row">
+      <td>${i + 1}</td>
+      <td>
+        <strong>${a.studentName || '—'}</strong><br/>
+        <span style="font-size:0.78rem;color:var(--text-muted)">${a.studentEmail || ''}</span>
+      </td>
+      <td>${a.gender ? a.gender.charAt(0).toUpperCase() + a.gender.slice(1) : '—'}</td>
+      <td>${(a.personal && a.personal.institution) || '—'}</td>
+      <td>${a.room ? capacityLabel(a.room.preferredCapacity) : '—'}</td>
+      <td>${(a.room && a.room.checkIn) || '—'}</td>
+      <td>${formatDate(a.submittedAt)}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-sm" style="background:#dbeafe;color:#1e40af" onclick="openModal('${a.id}')">👁 View</button>
+        </div>
+      </td>
+    </tr>`).join('');
+        }
+
+        let activeAppId = null;
+
+        function openModal(appId) {
+            activeAppId = appId;
+            const app = DB.getApplications().find(a => a.id === appId);
+            if (!app) return;
+
+            document.getElementById('modalTitle').textContent = `Application: ${app.studentName} — #${app.id}`;
+            document.getElementById('currentStatusLabel').innerHTML = statusBadge(app.status);
+            document.getElementById('adminNote').value = app.adminNote || '';
+
+            const f = (label, value) => `<label>${label}</label><p>${value || '—'}</p>`;
+            const p = app.personal || {};
+            document.getElementById('modalPersonal').innerHTML =
+                f('Full Name', `${p.firstName} ${p.lastName}`) + f('Email', p.email) + f('Phone', p.phone) +
+                f('ID / Passport', p.idNumber) + f('Date of Birth', p.dob) + f('Gender', p.gender) +
+                f('Nationality', p.nationality) + f('Institution', p.institution) +
+                f('Student Number', p.studentNumber || 'N/A') + f('Course', p.course) + f('Year', p.year);
+
+            const k = app.nextOfKin || {};
+            document.getElementById('modalKin').innerHTML =
+                f('Full Name', k.name) + f('Relationship', k.relationship) + f('Phone', k.phone) +
+                f('Email', k.email || 'N/A') + f('Address', k.address) + f('Alt Phone', k.altPhone || 'N/A');
+
+            const r = app.room || {};
+            document.getElementById('modalRoom').innerHTML =
+                f('Preferred Room Type', r.preferredCapacity ? capacityLabel(r.preferredCapacity) + ' Room' : '—') +
+                f('Check-in Date', r.checkIn) + f('Notes', r.notes || 'None') +
+                f('Assigned Room', app.assignedRoomName || 'Not yet assigned');
+
+            const pay = app.payment || {};
+            let payHtml = f('Payment Reference', pay.reference);
+            if (pay.file && pay.file.data) {
+                if (pay.file.type === 'application/pdf') {
+                    payHtml += `<a href="${pay.file.data}" download="${pay.file.name}" style="color:var(--primary-light)">📄 Download ${pay.file.name}</a>`;
+                } else {
+                    payHtml += `<label>Preview</label><br/><img src="${pay.file.data}" class="proof-img" alt="Payment proof" onclick="window.open(this.src)" title="Click to enlarge"/>`;
+                }
+            }
+            document.getElementById('modalPayment').innerHTML = payHtml;
+
+            // Reset to first tab
+            switchModalTab('personal', document.querySelector('.tab-btn'));
+
+            // Decision handlers
+            document.getElementById('btnMarkReview').onclick = () => updateStatus(appId, 'under_review');
+            document.getElementById('btnApprove').onclick = () => updateStatus(appId, 'approved');
+            document.getElementById('btnReject').onclick = () => updateStatus(appId, 'rejected');
+
+            document.getElementById('appModal').classList.add('open');
+        }
+
+        function updateStatus(appId, newStatus) {
+            const app = DB.getApplications().find(a => a.id === appId);
+            if (!app) return;
+            const note = document.getElementById('adminNote').value.trim();
+            const alert = document.getElementById('modalActionAlert');
+
+            const updates = {
+                status: newStatus,
+                adminNote: note
+            };
+
+            // Auto-assign room if approving
+            if (newStatus === 'approved' && !app.assignedRoomName) {
+                const gender = app.gender;
+                const room = DB.findAvailableRoom(gender);
+                if (room) {
+                    DB.assignRoomToStudent(appId, app.studentId, gender);
+
+                    const approvedAt = new Date().toISOString();
+                    const finalForLetter = {...app,
+                        status: 'approved',
+                        assignedRoomName: room.name,
+                        adminNote: note,
+                        approvedAt
+                    };
+                    const approvalLetterHtml = buildApprovalLetterHtml(finalForLetter);
+
+                    DB.updateApplication(appId, {
+                        status: 'approved',
+                        adminNote: note,
+                        approvedAt,
+                        congratulationsMessage: `Congratulations ${app.studentName || 'Student'}! Your accommodation application has been approved.`,
+                        approvalLetterHtml
+                    });
+
+                    const saved = DB.getApplications().find(a => a.id === appId);
+                    if (saved) openApprovalEmailDraft(saved);
+
+                    showAlert(alert, 'success', `Application approved and assigned to Room ${room.name}. Approval letter generated.`);
+                } else {
+                    // Approve without room (waitlist)
+                    const approvedAt = new Date().toISOString();
+                    const finalForLetter = {...app,
+                        status: 'approved',
+                        adminNote: note,
+                        approvedAt
+                    };
+                    const approvalLetterHtml = buildApprovalLetterHtml(finalForLetter);
+                    DB.updateApplication(appId, {
+                        ...updates,
+                        approvedAt,
+                        congratulationsMessage: `Congratulations ${app.studentName || 'Student'}! Your accommodation application has been approved.`,
+                        approvalLetterHtml
+                    });
+
+                    const saved = DB.getApplications().find(a => a.id === appId);
+                    if (saved) openApprovalEmailDraft(saved);
+
+                    showAlert(alert, 'warning', 'Application approved, but no rooms are currently available for this gender. Student will be waitlisted. Approval letter generated.');
+                }
+            } else {
+                DB.updateApplication(appId, updates);
+                showAlert(alert, 'success', `Status updated to "${newStatus.replace('_', ' ')}".`);
+            }
+
+            document.getElementById('currentStatusLabel').innerHTML = statusBadge(newStatus);
+            renderStats();
+            renderTable();
+        }
+
+        function switchModalTab(name, btn) {
+            ['personal', 'kin', 'room', 'payment', 'action'].forEach(t => {
+                document.getElementById('modal' + t.charAt(0).toUpperCase() + t.slice(1)).classList.add('hidden');
+            });
+            document.getElementById('modal' + name.charAt(0).toUpperCase() + name.slice(1)).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
